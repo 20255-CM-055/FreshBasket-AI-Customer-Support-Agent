@@ -2,7 +2,7 @@
 
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, AsyncIterator, List, Optional
+from typing import Any, AsyncIterator, Dict, List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 
@@ -63,6 +63,17 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+@app.get("/", tags=["System"])
+def root() -> Dict[str, str]:
+    """Return service overview and links to docs and health check."""
+    return {
+        "message": "Welcome to FreshBasket AI Customer Support Agent",
+        "status": "running",
+        "docs": "/docs",
+        "health": "/health",
+    }
 
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
