@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://freshbasket-ai-customer-support-agent.onrender.com/$1"
+    }
+  ]
+}
