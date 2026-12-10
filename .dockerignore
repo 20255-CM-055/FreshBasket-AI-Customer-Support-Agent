@@ -1,0 +1,29 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Local SQLite database artifacts
+*.db
+*.sqlite
+*.sqlite3
+
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Git, tests, and local evaluation/docs
+.git/
+.gitignore
+tests/
+eval.py
+eval_results.json
+EVAL.md
+README.md
+.vscode/
+.idea/

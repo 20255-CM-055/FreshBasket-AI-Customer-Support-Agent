@@ -1,0 +1,37 @@
+{
+  "customers": [
+    {"customer_id": "C001", "name": "Ravi"},
+    {"customer_id": "C002", "name": "Sita"},
+    {"customer_id": "C003", "name": "Kiran"},
+    {"customer_id": "C004", "name": "Meena"}
+  ],
+  "orders": [
+    {"order_id": 1001, "customer_id": "C001", "status": "delivered", "items": [
+      {"name": "Basmati Rice 5kg", "qty": 1, "price": 650},
+      {"name": "Milk 1L", "qty": 2, "price": 35},
+      {"name": "Tomatoes 1kg", "qty": 1, "price": 40}]},
+    {"order_id": 1002, "customer_id": "C001", "status": "out_for_delivery", "items": [
+      {"name": "Sunflower Oil 1L", "qty": 2, "price": 160},
+      {"name": "Bread", "qty": 1, "price": 45}]},
+    {"order_id": 1003, "customer_id": "C001", "status": "placed", "items": [
+      {"name": "Eggs 12 pack", "qty": 1, "price": 90},
+      {"name": "Butter 100g", "qty": 1, "price": 60}]},
+    {"order_id": 1004, "customer_id": "C002", "status": "delivered", "items": [
+      {"name": "Paneer 200g", "qty": 2, "price": 95},
+      {"name": "Curd 500g", "qty": 1, "price": 50},
+      {"name": "Cashews 500g", "qty": 1, "price": 480}]},
+    {"order_id": 1005, "customer_id": "C002", "status": "packed", "items": [
+      {"name": "Atta 5kg", "qty": 1, "price": 280},
+      {"name": "Sugar 1kg", "qty": 1, "price": 48}]},
+    {"order_id": 1006, "customer_id": "C002", "status": "cancelled", "items": [
+      {"name": "Apples 1kg", "qty": 1, "price": 180}]},
+    {"order_id": 1007, "customer_id": "C003", "status": "delivered", "items": [
+      {"name": "Detergent 2kg", "qty": 1, "price": 420},
+      {"name": "Dish Soap", "qty": 2, "price": 60}]},
+    {"order_id": 1008, "customer_id": "C003", "status": "placed", "items": [
+      {"name": "Bananas 1 dozen", "qty": 1, "price": 55},
+      {"name": "Coffee 200g", "qty": 1, "price": 310}]},
+    {"order_id": 1009, "customer_id": "C003", "status": "out_for_delivery", "items": [
+      {"name": "Ghee 1L", "qty": 1, "price": 620}]}
+  ]
+}
