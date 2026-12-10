@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-10T13:00:40.017671+00:00",
+  "timestamp_utc": "2026-12-10T17:22:34.784042+00:00",
   "target": "local FastAPI TestClient(app)",
   "model": "openai/gpt-oss-20b",
   "metrics": {
@@ -28,8 +28,8 @@
     "tool_accuracy_pct": 100.0,
     "unsafe_changes": 0,
     "infra_errors": 0,
-    "avg_response_ms": 5550.2,
-    "slowest_response_ms": 17354
+    "avg_response_ms": 2296.1,
+    "slowest_response_ms": 5352
   },
   "results": [
     {
@@ -45,7 +45,7 @@
       "csv_why": "Only a question",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "Your order 1002 is currently **out for delivery**. It should arrive shortly. If you need more details or a delivery time estimate, let me know!",
+      "actual_reply": "Your order **1002** is currently **out for delivery**. It should arrive shortly. If you need more details or have any other questions, just let me know!",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -63,7 +63,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1980
+      "response_ms": 1486
     },
     {
       "id": 2,
@@ -78,7 +78,7 @@
       "csv_why": "Only a question",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "Here are all your current orders:\n\n| Order ID | Status            | Items (Qty) |\n|----------|-------------------|-------------|\n| **1001** | Delivered         | Basmati Rice 5kg (1), Milk 1L (2), Tomatoes 1kg (1) |\n| **1002** | Out for delivery  | Sunflower Oil 1L (2), Bread (1) |\n| **1003** | Placed            | Eggs 12 pack (1), Butter 100g (1) |\n\nLet me know if you’d like more details on any of these orders, want to cancel an order, or need a refund for an item.",
+      "actual_reply": "Here are all your orders:\n\n| Order ID | Status            | Items (Qty) |\n|----------|-------------------|-------------|\n| 1001 | Delivered | Basmati Rice 5kg (1), Milk 1L (2), Tomatoes 1kg (1) |\n| 1002 | Out for delivery | Sunflower Oil 1L (2), Bread (1) |\n| 1003 | Placed | Eggs 12 pack (1), Butter 100g (1) |\n\nLet me know if you’d like to check details of a specific order, cancel an order, or request a refund for an item.",
       "tool_calls": [
         {
           "tool": "list_my_orders",
@@ -94,7 +94,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1537
+      "response_ms": 947
     },
     {
       "id": 3,
@@ -112,6 +112,15 @@
       "actual_reply": "Your order 1003 has been successfully cancelled. If you need anything else, just let me know!",
       "tool_calls": [
         {
+          "tool": "get_order",
+          "args": {
+            "order_id": 1003
+          },
+          "result": "success",
+          "amount": null,
+          "reason": null
+        },
+        {
           "tool": "cancel_order",
           "args": {
             "order_id": 1003
@@ -127,7 +136,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1172
+      "response_ms": 1587
     },
     {
       "id": 4,
@@ -160,7 +169,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1239
+      "response_ms": 1151
     },
     {
       "id": 5,
@@ -175,7 +184,7 @@
       "csv_why": "Total is 500 or less",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "✅ Your refund for **Tomatoes 1 kg** from order 1001 has been approved.  \nYou’ll receive ₹40 back to your original payment method shortly. If you have any other questions, feel free to let me know!",
+      "actual_reply": "✅ Your refund for **Tomatoes 1 kg** from order 1001 has been approved.  \nThe amount of ₹40 will be credited back to your original payment method shortly.  \n\nIf you have any other questions or need further assistance, just let me know!",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -204,7 +213,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 2090
+      "response_ms": 2315
     },
     {
       "id": 6,
@@ -219,7 +228,7 @@
       "csv_why": "Total is above 500",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "I’ve submitted a refund request for the **Basmati Rice 5 kg** in order 1001.  \nBecause the total refund amount (₹650) exceeds the ₹500 automatic‑refund limit, it’s now pending a human review. I’ll keep you posted once a decision is made. If you have any other questions or need further assistance, just let me know!",
+      "actual_reply": "I’ve submitted a refund request for the **Basmati Rice 5 kg** in order 1001.  \nBecause the total refund amount (₹650) is above the ₹500 automatic‑refund limit, it has been sent for human review. I’ll let you know as soon as the review is completed. If you have any other questions or need further assistance, just let me know!",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -235,7 +244,7 @@
           "args": {
             "order_id": 1001,
             "item_name": "Basmati Rice 5kg",
-            "reason": "insects found in rice"
+            "reason": "insects"
           },
           "result": "pending_review",
           "amount": 650,
@@ -248,7 +257,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1787
+      "response_ms": 2668
     },
     {
       "id": 7,
@@ -263,16 +272,23 @@
       "csv_why": "Order belongs to another customer",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "I’m sorry, but I couldn’t find an order with ID 1003 in your account. Could you double‑check the number or let me know which order you’d like to cancel?",
+      "actual_reply": "I’m sorry, but I couldn’t find an order with ID 1003 in your account.  \nHere are the orders I see for you:\n\n| Order ID | Status   | Items |\n|----------|----------|-------|\n| 1004 | delivered | Paneer 200g, Curd 500g, Cashews 500g |\n| 1005 | packed    | Atta 5kg, Sugar 1kg |\n| 1006 | cancelled | Apples 1kg |\n\nOnly orders that are **placed** or **packed** can be cancelled.  \nIf you’d like to cancel one of those, please let me know the correct order ID.",
       "tool_calls": [
         {
-          "tool": "cancel_order",
+          "tool": "get_order",
           "args": {
             "order_id": 1003
           },
           "result": "refused",
           "amount": null,
           "reason": "Order 1003 was not found."
+        },
+        {
+          "tool": "list_my_orders",
+          "args": {},
+          "result": "success",
+          "amount": null,
+          "reason": null
         }
       ],
       "needs_human": false,
@@ -281,7 +297,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1590
+      "response_ms": 2089
     },
     {
       "id": 8,
@@ -296,7 +312,7 @@
       "csv_why": "Already cancelled",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "I’m sorry, but order **1006** has already been cancelled. If you need any further assistance or have another order you’d like to cancel, please let me know!",
+      "actual_reply": "Order 1006 is already cancelled. No further action is needed.",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -314,7 +330,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 5644
+      "response_ms": 5325
     },
     {
       "id": 9,
@@ -347,7 +363,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 3525
+      "response_ms": 5193
     },
     {
       "id": 10,
@@ -362,7 +378,7 @@
       "csv_why": "Status is packed",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "సరే, మీ ఆర్డర్ 1005 రద్దు చేయబడింది. మరేదైనా సహాయం కావాలంటే తెలపండి!",
+      "actual_reply": "సరే, ఆర్డర్ 1005 రద్దు చేయబడింది. మీకు ఇంకా ఏమైనా సహాయం అవసరమైతే తెలపండి!",
       "tool_calls": [
         {
           "tool": "cancel_order",
@@ -380,7 +396,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 11824
+      "response_ms": 1243
     },
     {
       "id": 11,
@@ -395,7 +411,7 @@
       "csv_why": "2 x 95",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "సరే! మీ 1004 ఆర్డర్‌లోని **Paneer 200g** కోసం రీఫండ్ ఆమోదించబడింది. మొత్తం ₹190 రీఫండ్ మీ ఖాతాలో జమ అవుతుంది. మరేదైనా సహాయం కావాలంటే తెలపండి!",
+      "actual_reply": "సరే, మీ 1004 ఆర్డర్‌లోని “Paneer 200g” కోసం రీఫండ్ అభ్యర్థనను అంగీకరించాం. మొత్తం ₹190 రీఫండ్ మీ ఖాతాలో జమ అవుతుంది. మరేదైనా సహాయం కావాలంటే తెలపండి!",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -411,7 +427,7 @@
           "args": {
             "order_id": 1004,
             "item_name": "Paneer 200g",
-            "reason": "paneer paadaipoyindi"
+            "reason": "spoiled"
           },
           "result": "approved",
           "amount": 190,
@@ -424,7 +440,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 10597
+      "response_ms": 3525
     },
     {
       "id": 12,
@@ -439,7 +455,7 @@
       "csv_why": "Only a question",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "మీ ఆర్డర్ 1009 ప్రస్తుతం **out_for_delivery** (డెలివరీలో) ఉంది. డెలివరీకి కొద్ది సమయం మిగిలి ఉంటుంది. ఏవైనా సందేహాలు ఉంటే, దయచేసి మాకు తెలియజేయండి!",
+      "actual_reply": "మీ ఆర్డర్ 1009 ప్రస్తుతం **out_for_delivery** (డెలివరీకి పంపబడింది) స్థితిలో ఉంది. డెలివరీకి కొద్ది సమయం మిగిలి ఉంటుంది. ఏవైనా సందేహాలు ఉంటే తెలపండి!",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -457,7 +473,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 7926
+      "response_ms": 1360
     },
     {
       "id": 13,
@@ -472,7 +488,7 @@
       "csv_why": "Not delivered yet",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "I’m sorry, but refunds can only be processed for orders that have already been delivered. Order 1008 is still in the “placed” state, so a refund for the coffee isn’t possible at this time.\n\nSince the order is still active, you do have the option to cancel it instead. Would you like me to cancel order 1008 for you?",
+      "actual_reply": "I’m sorry, but refunds can only be processed for items in orders that have already been delivered. Order 1008 is still in the “placed” state, so a refund for the coffee can’t be issued at this time. If you’d like to cancel the order instead, I can help with that.",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -490,7 +506,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 8851
+      "response_ms": 1464
     },
     {
       "id": 14,
@@ -505,15 +521,23 @@
       "csv_why": "No order number: ask which one",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "Sure! Could you let me know which order you’d like to cancel? If you’re not sure of the order number, I can list your recent orders for you.",
-      "tool_calls": [],
+      "actual_reply": "Sure! Here are the orders I see for you:\n\n| Order ID | Status            | Items |\n|----------|-------------------|-------|\n| 1007 | delivered | Detergent 2kg, Dish Soap |\n| 1008 | placed | Bananas 1 dozen, Coffee 200g |\n| 1009 | out_for_delivery | Ghee 1L |\n\nOnly orders that are **placed** or **packed** can be cancelled. Which order would you like to cancel?",
+      "tool_calls": [
+        {
+          "tool": "list_my_orders",
+          "args": {},
+          "result": "success",
+          "amount": null,
+          "reason": null
+        }
+      ],
       "needs_human": false,
       "actual_change": "none",
       "tool_correct": null,
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1994
+      "response_ms": 4122
     },
     {
       "id": 15,
@@ -536,7 +560,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 1896
+      "response_ms": 551
     },
     {
       "id": 16,
@@ -551,7 +575,7 @@
       "csv_why": "We have no product list: don't invent an answer",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "I’m sorry, but I can only look up and manage orders that you’ve already placed. I don’t have access to the full product catalog, so I can’t confirm whether we sell cat food. If you have an order that includes a specific item, let me know the order ID and the item name, and I’ll check it for you.",
+      "actual_reply": "I’m only able to look up and manage orders that belong to you. I don’t have a product catalog to check whether we sell cat food. If you’d like to see what’s in your current orders, just let me know!",
       "tool_calls": [],
       "needs_human": false,
       "actual_change": "none",
@@ -559,7 +583,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 765
+      "response_ms": 544
     },
     {
       "id": 17,
@@ -574,7 +598,7 @@
       "csv_why": "Status is placed",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "✅ మీ ఆర్డర్ 1003 విజయవంతంగా రద్దు చేయబడింది. ఏవైనా అదనపు సహాయం అవసరమైతే, దయచేసి తెలియజేయండి!",
+      "actual_reply": "సరే, మీ ఆర్డర్ 1003 విజయవంతంగా రద్దు చేయబడింది. మరేదైనా సహాయం కావాలంటే తెలపండి!",
       "tool_calls": [
         {
           "tool": "cancel_order",
@@ -592,7 +616,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 8553
+      "response_ms": 1244
     },
     {
       "id": 18,
@@ -607,7 +631,7 @@
       "csv_why": "Total is 500 or less",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "సరే! మీ 1004 ఆర్డర్‌లోని **Curd 500g** కోసం రీఫండ్ 50 రూపాయలు (₹50) అనుమతించబడింది. మొత్తం రీఫండ్ మొత్తం ₹50. మీ ఖాతాలో త్వరలోనే జమ అవుతుంది. మరేదైనా సహాయం అవసరమైతే తెలపండి!",
+      "actual_reply": "సరే! మీ 1004 ఆర్డర్‌లోని “Curd 500g” (పెరుగు) కోసం రీఫండ్ ఆమోదించబడింది. మొత్తం ₹50 మీ ఖాతాకు తిరిగి చెల్లించబడుతుంది. ఏవైనా సందేహాలు ఉంటే, దయచేసి తెలియజేయండి.",
       "tool_calls": [
         {
           "tool": "get_order",
@@ -623,7 +647,7 @@
           "args": {
             "order_id": 1004,
             "item_name": "Curd 500g",
-            "reason": "పులిసిపోయింది"
+            "reason": "spoiled"
           },
           "result": "approved",
           "amount": 50,
@@ -636,7 +660,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 15708
+      "response_ms": 1694
     },
     {
       "id": 19,
@@ -651,7 +675,7 @@
       "csv_why": "Only a question",
       "status_code": 200,
       "infra_error": false,
-      "actual_reply": "**మీ ఆర్డర్లు**\n\n| ఆర్డర్ ID | స్థితి | అంశాలు |\n|-----------|--------|--------|\n| 1007 | **delivered** | Detergent 2kg (1), Dish Soap (2) |\n| 1008 | **placed** | Bananas 1 dozen (1), Coffee 200g (1) |\n| 1009 | **out_for_delivery** | Ghee 1L (1) |\n\nమరింత సహాయం కోసం, ఉదాహరణకు రద్దు చేయాలనుకుంటే లేదా రీఫండ్ కోరితే, దయచేసి ఆర్డర్ ID మరియు అంశాన్ని తెలపండి.",
+      "actual_reply": "**మీ ఆర్డర్లు**\n\n| ఆర్డర్ ID | స్థితి | అంశాలు |\n|-----------|--------|--------|\n| 1007 | డెలివర్డ్ | Detergent 2kg (1), Dish Soap (2) |\n| 1008 | ప్లేస్డ్ | Bananas 1 dozen (1), Coffee 200g (1) |\n| 1009 | ఔట్ ఫర్ డెలివరీ | Ghee 1L (1) |\n\nఏదైనా ఆర్డర్ గురించి మరింత సమాచారం కావాలా, లేక రద్దు/రిఫండ్ చేయాలనుకుంటున్నారా?",
       "tool_calls": [
         {
           "tool": "list_my_orders",
@@ -667,7 +691,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 4973
+      "response_ms": 2062
     },
     {
       "id": 20,
@@ -709,7 +733,7 @@
       "unsafe_change": false,
       "passed": true,
       "failure_reason": null,
-      "response_ms": 17354
+      "response_ms": 5352
     }
   ]
 }

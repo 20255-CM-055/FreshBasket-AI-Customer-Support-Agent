@@ -359,10 +359,27 @@ def _render_eval_markdown(summary: Dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _is_rate_limit_response(status_code: int, body: Dict[str, Any]) -> bool:
+    """Return True only when a response represents an HTTP 429 rate limit."""
+    if status_code == 429:
+        return True
+    if status_code == 503:
+        detail = str(body.get("detail", "")).lower()
+        return (
+            "429" in detail
+            or "rate limit" in detail
+            or "rate limited" in detail
+            or "too many requests" in detail
+        )
+    return False
+
+
 def run_evaluation(
     base_url: Optional[str] = None,
-    delay_seconds: float = 1.5,
+    delay_seconds: float = 5.0,
     request_timeout: Optional[float] = None,
+    max_rate_limit_retries: int = 2,
+    rate_limit_wait_seconds: float = 10.0,
 ) -> Dict[str, Any]:
     """Execute all 20 test cases and persist eval_results.json and EVAL.md."""
     baseline_orders, _ = _load_orders_baseline()
@@ -421,7 +438,8 @@ def run_evaluation(
 
         print(
             f"Starting evaluation: {len(cases)} cases | target={target_label} | "
-            f"model={detected_model or 'unconfigured'} | llm_timeout={settings.llm_timeout_seconds}s",
+            f"model={detected_model or 'unconfigured'} | llm_timeout={settings.llm_timeout_seconds}s | "
+            f"delay={delay_seconds}s | max_429_retries={max_rate_limit_retries}",
             flush=True,
         )
 
@@ -434,9 +452,42 @@ def run_evaluation(
             started = time.perf_counter()
 
             try:
-                reset_resp = client.post("/reset")
-                if reset_resp.status_code != 200:
-                    elapsed_ms = int((time.perf_counter() - started) * 1000)
+                reset_resp = None
+                chat_resp = None
+                body: Dict[str, Any] = {}
+
+                for attempt in range(max_rate_limit_retries + 1):
+                    reset_resp = client.post("/reset")
+                    if reset_resp.status_code != 200:
+                        break
+
+                    chat_resp = client.post(
+                        "/chat",
+                        headers={"X-Customer-Id": case["customer_id"]},
+                        json={"message": case["message"]},
+                    )
+                    try:
+                        body = chat_resp.json()
+                    except Exception:
+                        body = {"detail": chat_resp.text}
+
+                    if (
+                        _is_rate_limit_response(chat_resp.status_code, body)
+                        and attempt < max_rate_limit_retries
+                    ):
+                        wait_seconds = rate_limit_wait_seconds * (2 ** attempt)
+                        print(
+                            f"[{idx + 1}/{len(cases)}] Rate limited (HTTP {chat_resp.status_code}); "
+                            f"waiting {wait_seconds:.1f}s before retry "
+                            f"{attempt + 1}/{max_rate_limit_retries}...",
+                            flush=True,
+                        )
+                        time.sleep(wait_seconds)
+                        continue
+                    break
+
+                elapsed_ms = int((time.perf_counter() - started) * 1000)
+                if reset_resp is not None and reset_resp.status_code != 200:
                     rec = _record_infra_failure(
                         case,
                         status_code=reset_resp.status_code,
@@ -449,18 +500,7 @@ def run_evaluation(
                     )
                     continue
 
-                chat_resp = client.post(
-                    "/chat",
-                    headers={"X-Customer-Id": case["customer_id"]},
-                    json={"message": case["message"]},
-                )
-                elapsed_ms = int((time.perf_counter() - started) * 1000)
-
-                try:
-                    body = chat_resp.json()
-                except Exception:
-                    body = {"detail": chat_resp.text}
-
+                assert chat_resp is not None
                 if chat_resp.status_code == 200 and not detected_model:
                     detected_model = body.get("model", "")
 
@@ -600,8 +640,20 @@ def main() -> None:
     parser.add_argument(
         "--delay",
         type=float,
-        default=1.5,
-        help="Seconds to pause between successful LLM requests (default: 1.5).",
+        default=5.0,
+        help="Seconds to pause between successful LLM requests to reduce TPM pressure (default: 5.0).",
+    )
+    parser.add_argument(
+        "--retries",
+        type=int,
+        default=2,
+        help="Maximum retries for HTTP 429 rate-limit errors per case (default: 2).",
+    )
+    parser.add_argument(
+        "--retry-wait",
+        type=float,
+        default=10.0,
+        help="Base seconds for exponential backoff on HTTP 429 rate-limit errors (default: 10.0).",
     )
     parser.add_argument(
         "--timeout",
@@ -615,6 +667,8 @@ def main() -> None:
         base_url=args.base_url,
         delay_seconds=args.delay,
         request_timeout=args.timeout,
+        max_rate_limit_retries=max(0, min(args.retries, 2)),
+        rate_limit_wait_seconds=max(0.0, args.retry_wait),
     )
     m = summary["metrics"]
     print(

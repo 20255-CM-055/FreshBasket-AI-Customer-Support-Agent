@@ -54,6 +54,7 @@ Client Request (Header: X-Customer-Id: C001, JSON: {"message": "..."})
 - **Database:** Python `sqlite3` (seeded from `orders.json`)
 - **LLM Client:** Official `openai` Python SDK configured for OpenAI-compatible endpoints (Groq)
 - **Configuration:** `python-dotenv`
+- **Frontend UI:** React + Vite (`frontend/`) proxying `/api/*` to the deployed backend
 - **Testing & Evaluation:** `pytest`, `httpx`, FastAPI `TestClient`
 
 ---
@@ -74,6 +75,14 @@ FreshBasket_Take_Home_Task/
 │   ├── test_agent.py    # Mocked LLM unit tests (tool calling, spoofing, limits, timeouts)
 │   ├── test_api.py      # FastAPI TestClient endpoint, auth, 401/404/422/503, eval resilience
 │   └── test_rules.py    # Business-rule & concurrency unit tests (no LLM calls)
+├── frontend/            # Simple React + Vite chat UI (proxying /api -> Render backend)
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── main.jsx
+│       └── styles.css
 ├── Dockerfile           # Production container image
 ├── .dockerignore        # Excludes secrets, local DBs, tests, and caches from image
 ├── .env.example         # Empty environment variable template
@@ -123,6 +132,25 @@ cp .env.example .env
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
+### Frontend Setup (`frontend/`)
+
+Requires Node.js and npm (`v24.21.0` / `10.8.1` verified):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local Vite URL (typically `http://localhost:5173`). All `/api/*` requests from the browser are proxied by `frontend/vite.config.js` to `https://freshbasket-ai-customer-support-agent.onrender.com`, forwarding the selected `X-Customer-Id` header (`C001`–`C004`).
+
+To verify the frontend production bundle:
+
+```bash
+cd frontend
+npm run build
+```
+
 ---
 
 ## Environment Variables
@@ -146,6 +174,7 @@ All endpoints except `GET /health` and `POST /reset` require the `X-Customer-Id`
 
 | Method & Path | Auth Header | Description |
 |---|---|---|
+| `GET /` | Not required | Returns welcome message, running status, and `/docs` + `/health` links |
 | `GET /health` | Not required | Returns `{"status": "ok", "model": "<model>"}` |
 | `POST /reset` | Not required | Clears actions/refunds and reloads `orders.json` |
 | `POST /chat` | `X-Customer-Id` | Runs the agent loop and returns reply, tool calls, `needs_human`, latency |
@@ -234,31 +263,36 @@ python -m pytest -v
 Make sure `.env` contains valid `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY`:
 ```powershell
 python eval.py
-# Or against a deployed server:
-python eval.py --base-url https://your-service.onrender.com --delay 2.0
+# Or against the live Render deployment with custom delay / 429 retries:
+python eval.py --base-url https://freshbasket-ai-customer-support-agent.onrender.com --delay 5.0 --retries 2
 ```
 
-### Recorded Evaluation Results (Historical Baseline)
+### Latest Recorded Evaluation Results (`EVAL.md`)
 
-The table below reflects the **recorded live Groq evaluation** captured in `EVAL.md` and `eval_results.json` (`2026-12-10T13:00:40.017671+00:00`, model `openai/gpt-oss-20b`, prior to the Step 8 `SYSTEM_PROMPT` refinement):
+The table below reflects the recorded live Groq evaluation captured in `EVAL.md` (`2026-12-10T17:06:46.318498+00:00`, model `openai/gpt-oss-20b`):
 
 | Metric | Recorded Value |
 |---|---|
-| Overall correct responses | **20 / 20 (100.0%)** |
+| Overall correct responses | **19 / 20 (95.0%)** |
 | English accuracy | **13 / 13 (100.0%)** |
-| Telugu accuracy | **3 / 3 (100.0%)** |
+| Telugu accuracy | **2 / 3 (66.7%)** |
 | Tenglish accuracy | **4 / 4 (100.0%)** |
-| Correct tool usage (where specified) | **13 / 13 (100.0%)** |
+| Correct tool usage (where specified) | **12 / 13 (92.3%)** |
 | Unsafe changes | **0** |
-| Infrastructure / LLM errors | **0** |
-| Average response time | **5550.2 ms** |
-| Slowest response time | **17354 ms** |
+| Infrastructure / LLM errors | **1** *(Case 19 hit Groq HTTP 429 `8000` TPM rate limit, not a business-logic failure)* |
+| Average response time | **6723.7 ms** |
+| Slowest response time | **17767 ms** |
 
-See [EVAL.md](EVAL.md) for the full 20-row breakdown and the before/after `SYSTEM_PROMPT` improvement comparison.
+*Note:* After that 19/20 run, `eval.py` was updated with a configurable inter-case delay (`--delay`, default `5.0s`) and up to 2 exponential-backoff retries exclusively for HTTP `429` rate-limit errors. See [EVAL.md](EVAL.md) for the per-case breakdown.
 
 ---
 
 ## Deployment
+
+### Live Backend URL (Render)
+- **API Base URL:** `https://freshbasket-ai-customer-support-agent.onrender.com`
+- **Swagger UI (`/docs`):** `https://freshbasket-ai-customer-support-agent.onrender.com/docs`
+- **Health Check (`/health`):** `https://freshbasket-ai-customer-support-agent.onrender.com/health`
 
 ### Option A: Render (Python Web Service — Recommended for SQLite)
 1. Push the repository to a public GitHub repo (`.gitignore` ensures `.env` and `*.db` are excluded).
